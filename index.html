@@ -1,0 +1,151 @@
+ <!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>For you 🌙</title>
+<style>
+  :root{
+    --bg:#ffe5e8; /* light red background */
+    --card:#fff1f3; /* soft light red card */
+    --accent:#ff6b81; /* warm pink-red accent */
+    --muted:#a77a82; 
+    --glass: rgba(255,255,255,0.3);
+  }
+  *{box-sizing:border-box;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;}
+  body{
+    margin:0;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:
+      radial-gradient(1200px 600px at 10% 10%, rgba(255,182,193,0.25), transparent),
+      radial-gradient(1000px 500px at 90% 90%, rgba(255,140,150,0.15), transparent),
+      var(--bg);
+    color:#4a1f26;
+  }
+  .card{
+    width:min(720px,94%);
+    background:linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.4));
+    border-radius:18px;
+    padding:28px;
+    box-shadow: 0 10px 40px rgba(255,140,150,0.3);
+    border:1px solid rgba(255,255,255,0.4);
+    backdrop-filter: blur(6px) saturate(1.05);
+  }
+  .header{
+    display:flex;gap:16px;align-items:center;
+  }
+  .medusa{
+    width:72px;height:72px;border-radius:12px;
+    display:grid;place-items:center;font-size:34px;
+    background:linear-gradient(135deg,#ffccd2,#ffb3bd);
+    border:1px solid rgba(255,255,255,0.5);
+    box-shadow: inset 0 -6px 12px rgba(255,120,120,0.3);
+  }
+  h1{margin:0;font-size:20px;letter-spacing:0.2px}
+  p.lead{margin:8px 0 0;color:var(--muted);font-size:13px}
+  .content{margin-top:22px; line-height:1.55; font-size:16px; white-space:pre-wrap}
+  .highlight{color:var(--accent); font-weight:600}
+  .reveal{
+    margin-top:18px; display:flex; gap:12px; align-items:center;
+  }
+  button{
+    background:linear-gradient(90deg,var(--accent), #ff9aa9);
+    border:none;padding:10px 16px;border-radius:12px;color:#fff;
+    font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(255,140,150,0.25);
+  }
+  .small{font-size:13px;color:var(--muted)}
+  footer{margin-top:18px;font-size:13px;color:var(--muted);text-align:right}
+  .melody-note{opacity:0.04}
+
+  /* reveal animation */
+  .hidden { transform: translateY(14px); opacity:0; transition: all 420ms cubic-bezier(.2,.9,.2,1); }
+  .visible { transform:none; opacity:1; }
+</style>
+</head>
+<body>
+  <div class="card" role="main">
+    <div class="header">
+      <div class="medusa" title="inspired by you">🐍</div>
+      <div>
+        <h1>For you — thoda seedha, thoda dil se</h1>
+        <p class="lead">Jab time mile me open karna — bas ek choti si baat.</p>
+      </div>
+    </div>
+
+    <div id="msg" class="content">
+      <div id="line1" class="hidden">Hey Suno —</div>
+      <div id="line2" class="hidden">Tu roz subah uth ke Office pe jaati hai, aur phir bhi har choti cheez perfection se karti hai.</div>
+      <div id="line3" class="hidden">Woh dedication, woh strength — bilkul Medusa wali vibe — powerful, calm, quietly fierce.</div>
+      <div id="line4" class="hidden">Sach bolu? I'm proud of you — genuinely.</div>
+      <div id="line5" class="hidden">I admire how you keep going even when things are messy inside.</div>
+      <div id="line5" class="hidden">Kabhi kabhi tu khud ko underestimate karti hai… par main dekh sakta hoon ki tu kitni strong hai andar se.</div>
+      <div id="line6" class="hidden">Aur jab kabhi life heavy lagti ho — bas yaad rakhna: main yahin hoon. No pressure, bas support.</div>
+      <div id="line7" class="hidden" style="margin-top:12px"><span class="highlight">P.S.</span> Tera passion & tera guard — dono hi mujhe inspire karte hain.</div>
+      <div id="line8" class="hidden" style="margin-top:14px;font-style:italic;color:#7a3b44">“Tu apni kahani likhti reh… aur jab kabhi tune allow kiya, main uss kahani ki melody ban jaunga.”</div>
+    </div>
+
+    <div class="reveal">
+      <button id="revealBtn">Open — ek choti si baat</button>
+      <div class="small">Tap karke dheere se padhna ✨</div>
+    </div>
+
+    <footer>— thoda code, thoda dil ❤️</footer>
+
+    <div style="margin-top:10px; text-align:center; font-size:14px;">
+      <a href="https://youtu.be/y9dpVNRSA6k?si=4YD5rkwYvfB3BHTh" target="_blank" style="color:#ff6b81; text-decoration:none; font-weight:600;">🎵 All About You — Taeyeon</a>
+    </div>
+  </div>
+
+<script>
+  // Elements to reveal
+  const lines = Array.from(document.querySelectorAll('#msg > div'));
+  const btn = document.getElementById('revealBtn');
+
+  // WebAudio melody (soft arpeggio)
+  function playMelody() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const now = ctx.currentTime;
+      const notes = [440, 554.37, 659.25, 880, 659.25, 554.37];
+      notes.forEach((freq, i) => {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(freq, now + i*0.18);
+        g.gain.setValueAtTime(0, now + i*0.18);
+        g.gain.linearRampToValueAtTime(0.06, now + i*0.18 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + i*0.18 + 0.15);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(now + i*0.18);
+        o.stop(now + i*0.18 + 0.16);
+      });
+    } catch(e){ }
+  }
+
+  function revealAll() {
+    lines.forEach((el, idx) => {
+      setTimeout(()=> {
+        el.classList.remove('hidden');
+        el.classList.add('visible');
+      }, idx * 420 + 120);
+    });
+  }
+
+  setTimeout(()=> {
+    lines[0].classList.remove('hidden'); lines[0].classList.add('visible');
+  }, 700);
+
+  btn.addEventListener('click', () => {
+    playMelody();
+    revealAll();
+    btn.disabled = true;
+    btn.innerText = 'Opened ✓';
+  });
+
+  btn.addEventListener('keyup', (e)=> { if(e.key === 'Enter' || e.key === ' ') btn.click(); });
+</script>
+</body>
+</html>
